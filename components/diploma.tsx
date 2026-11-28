@@ -166,12 +166,13 @@ export function DiplomaButton({ ranking, user }: { ranking: CommunityRankingEntr
     setMessage({ ok: true, text: 'Imagen descargada. Instagram no permite publicar desde un enlace: ábrelo y súbela como publicación o historia (o usa «Compartir…» en el móvil).' });
   };
 
-  const copyLink = async () => {
+  const onCopyImage = async () => {
+    setMessage(null);
     try {
-      await navigator.clipboard.writeText(`${text} ${url}`);
-      setMessage({ ok: true, text: 'Texto y enlace copiados.' });
+      await copyImage();
+      setMessage({ ok: true, text: 'Imagen copiada. Pégala donde quieras (Ctrl+V o mantener pulsado → Pegar).' });
     } catch {
-      setMessage({ ok: false, text: 'No se pudo copiar. Selecciona y copia el enlace a mano.' });
+      setMessage({ ok: false, text: 'Este navegador no deja copiar la imagen. Descárgala y adjúntala a mano.' });
     }
   };
 
@@ -207,7 +208,7 @@ export function DiplomaButton({ ranking, user }: { ranking: CommunityRankingEntr
                 <Button type="button" variant="outline" onClick={() => void shareX()} disabled={!ready} className="font-black">X (Twitter)</Button>
                 <Button type="button" variant="outline" onClick={shareInstagram} disabled={!ready} className="font-black">Instagram</Button>
                 <Button type="button" variant="outline" onClick={download} disabled={!ready} className="font-black"><Download className="size-4" /> Descargar</Button>
-                <Button type="button" variant="outline" onClick={() => void copyLink()} disabled={!ready} className="font-black"><Copy className="size-4" /> Copiar texto</Button>
+                <Button type="button" variant="outline" onClick={() => void onCopyImage()} disabled={!ready} className="font-black"><Copy className="size-4" /> Copiar imagen</Button>
               </div>
               {message && (
                 <p role="status" className={`flex items-start gap-2 rounded-xl p-3 text-xs font-bold ${message.ok ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'}`}>
