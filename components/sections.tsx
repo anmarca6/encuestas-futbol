@@ -176,8 +176,8 @@ function CompactMatch({ match }: { match: LevanteMatch }) {
     <div className="grid grid-cols-[2.25rem_1fr_auto] items-center gap-3 rounded-2xl bg-slate-50 p-3 text-sm">
       <span className="font-black text-slate-400">{matchdayShortLabel(match.matchday)}</span>
       <div className="min-w-0 space-y-1.5">
-        <TeamIdentity teamName={match.homeTeam} size="sm" shortOnMobile />
-        <TeamIdentity teamName={match.awayTeam} size="sm" shortOnMobile />
+        <TeamIdentity teamName={match.homeTeam} size="md" shortOnMobile />
+        <TeamIdentity teamName={match.awayTeam} size="md" shortOnMobile />
         <small className="block text-slate-400">
           {match.status === 'POSTPONED' ? 'Fecha por confirmar' : formatDate(match.date, true)}
           {isRescheduledMatch(match) && match.kickoffTime ? ` · ${match.kickoffTime} h` : ''}
@@ -396,11 +396,11 @@ export function HomeSection({
                   Último partido · {matchdayShortLabel(last.matchday)}
                 </p>
                 <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                  <TeamIdentity teamName={last.homeTeam} size="lg" />
+                  <TeamIdentity teamName={last.homeTeam} size="md" stackOnMobile />
                   <strong className="text-2xl">
                     {last.homeScore}-{last.awayScore}
                   </strong>
-                  <TeamIdentity teamName={last.awayTeam} size="lg" reverse />
+                  <TeamIdentity teamName={last.awayTeam} size="md" reverse stackOnMobile />
                 </div>
                 <p className="mt-3 text-xs text-slate-400">
                   {formatDate(last.date)}
@@ -585,7 +585,7 @@ function CalendarMatch({
             </small>
           </div>
           <div className="grid min-w-0 grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm">
-            <TeamIdentity teamName={match.homeTeam} size="sm" shortOnMobile />
+            <TeamIdentity teamName={match.homeTeam} size="md" shortOnMobile stackOnMobile />
             {match.status === 'FINISHED' ? (
               <span className="rounded-lg bg-[#071527] px-2 py-1.5 text-center text-xs font-black text-white">
                 {match.homeScore} — {match.awayScore}
@@ -601,9 +601,10 @@ function CalendarMatch({
             )}
             <TeamIdentity
               teamName={match.awayTeam}
-              size="sm"
+              size="md"
               reverse
               shortOnMobile
+              stackOnMobile
             />
           </div>
           {match.status === 'FINISHED' && (
@@ -733,15 +734,12 @@ function CalendarMatch({
 }
 
 // Copa del Rey: los partidos del Levante UD en el torneo (jugados y por jugar), de ronda en ronda. Si gana, pasa; si pierde, queda eliminado.
-// Equipo en el cuadro de Copa: todos los escudos en un circulo del mismo tamaño y sin salirse (el escudo ocupa como mucho
-// un cuadrado que cabe entero en el circulo). En el movil el nombre va debajo para que no se corte.
+// Equipo en el cuadro de Copa: en el movil el nombre va debajo del escudo para que no se corte.
 function CupSide({ teamName }: { teamName: string }) {
   const team = getLeagueTeamByName(teamName);
   return (
     <span className="flex min-w-0 flex-col items-center gap-1 text-center sm:flex-row sm:gap-3 sm:text-left">
-      <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-slate-200">
-        {team && <Image unoptimized src={team.crest} width={80} height={80} alt={`Escudo de ${team.name}`} className="size-7 object-contain" />}
-      </span>
+      <TeamCrest teamName={teamName} size="md" />
       <span className={`w-full min-w-0 truncate text-xs sm:text-sm ${teamName === LEVANTE_TEAM ? 'font-black text-[#a91d43]' : 'font-bold'}`}>
         <span className="hidden sm:inline">{team?.name ?? teamName}</span>
         <span className="sm:hidden">{team?.shortName ?? teamName}</span>
@@ -867,7 +865,7 @@ function StandingsTable({ standings }: { standings: ReadonlyArray<LeagueStanding
                     {team && (
                       <TeamIdentity
                         teamName={team.name}
-                        size="sm"
+                        size="md"
                         shortOnMobile
                       />
                     )}
