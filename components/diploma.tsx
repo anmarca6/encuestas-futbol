@@ -7,11 +7,13 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { communityFetch, currentCommunitySlug } from '@/lib/community-client';
 import type { CommunityRankingEntry, CommunityUser } from '@/lib/community-types';
 import { renderDiploma, loadAvatar, type DiplomaData } from '@/lib/diploma-image';
-import { BACKGROUNDS, ensureImageFonts, loadImage } from '@/lib/image-generator';
+import { BACKGROUNDS, LOGOS, ensureImageFonts, loadImage } from '@/lib/image-generator';
 import { CUP_MATCHDAY_OFFSET, levanteMatches } from '@/lib/levante-data';
 
 const TWEET_MAX = 280;
 const TWEET_URL_LENGTH = 24;
+// Cada comunidad luce su logo en el diploma; las que no tienen uno propio, el icono de la app.
+const diplomaLogo = (slug: string) => (slug === 'ismaelete' ? LOGOS.ismaelete.src : '/icon-512.png');
 
 // La ultima jornada con datos oficiales (la mas reciente por fecha): es la "edicion" del diploma. Cada jornada nueva da un diploma nuevo.
 function latestMatchday(reports: Array<{ matchday: number }>): number | null {
@@ -61,7 +63,7 @@ export function DiplomaButton({ ranking, user }: { ranking: CommunityRankingEntr
   const fileRef = useRef<File | null>(null);
 
   const slug = typeof window === 'undefined' ? '' : currentCommunitySlug();
-  const communityName = slug === 'granota' ? 'Granota App' : slug;
+  const communityName = slug === 'granota' ? 'Granota App' : slug.charAt(0).toUpperCase() + slug.slice(1);
   const { url, displayUrl } = useMemo(() => {
     if (typeof window === 'undefined') return { url: '', displayUrl: '' };
     const path = slug === 'granota' ? '' : `/${slug}`;
@@ -85,9 +87,9 @@ export function DiplomaButton({ ranking, user }: { ranking: CommunityRankingEntr
     fileRef.current = null;
     void (async () => {
       await ensureImageFonts();
-      const [background, avatar] = await Promise.all([loadImage(BACKGROUNDS.nocturna.src).catch(() => null), loadAvatar(user.avatarUrl)]);
+      const [background, avatar, logo] = await Promise.all([loadImage(BACKGROUNDS.nocturna.src).catch(() => null), loadAvatar(user.avatarUrl), loadImage(diplomaLogo(slug)).catch(() => null)]);
       if (cancelled || !canvasRef.current) return;
-      renderDiploma(canvasRef.current, data, { background, avatar });
+      renderDiploma(canvasRef.current, data, { background, avatar, logo });
       // JPEG: pesa mucho menos y todas las redes lo aceptan; el menu de compartir del movil exige tener el archivo listo antes del toque.
       canvasRef.current.toBlob((blob) => {
         if (blob && !cancelled) fileRef.current = new File([blob], `diploma-granota-${data.nickname}.jpg`, { type: 'image/jpeg' });
@@ -95,7 +97,7 @@ export function DiplomaButton({ ranking, user }: { ranking: CommunityRankingEntr
       setReady(true);
     })();
     return () => { cancelled = true; };
-  }, [open, data, user.avatarUrl]);
+  }, [open, data, user.avatarUrl, slug]);
 
   const text = data
     ? `Voy ${data.position}.º de ${data.total} en la porra granota${data.communityName === 'Granota App' ? '' : ` de ${data.communityName}`}. ¿Te atreves a superarme? 💙❤️ #GranotaApp`
