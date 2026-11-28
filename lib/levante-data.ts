@@ -166,12 +166,12 @@ const matchSeeds: MatchSeed[] = [
   [13, '2026-11-22', LEVANTE_TEAM, 'Elche CF', null, null, 'SCHEDULED'],
   [
     14,
-    '2026-11-29',
+    '2026-11-27',
     LEVANTE_TEAM,
     'Real Racing Club de Santander',
-    null,
-    null,
-    'SCHEDULED',
+    1,
+    3,
+    'FINISHED',
   ],
   [15, '2026-12-06', 'Rayo Vallecano', LEVANTE_TEAM, null, null, 'SCHEDULED'],
   [16, '2026-12-13', LEVANTE_TEAM, 'Deportivo Alavés', null, null, 'SCHEDULED'],
@@ -263,6 +263,7 @@ const cupSeeds: CupSeed[] = [
       { playerName: 'Dela', team: LEVANTE_TEAM, minute: 123 },
     ],
   ],
+  [2, '2026-12-01', 'Antequera CF', LEVANTE_TEAM, null, null, 'SCHEDULED', '19:00', undefined],
 ];
 const cupMatches: LevanteMatch[] = cupSeeds.map(([round, date, homeTeam, awayTeam, homeScore, awayScore, status, kickoffTime, originalDate, goals = []]) => ({
   id: `copa-2026-27-r${round}`,

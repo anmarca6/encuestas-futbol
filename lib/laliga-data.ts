@@ -19,6 +19,7 @@ import sevillaCrest from '@/escudosLigaEAsports/transparent/Sevilla FC.png';
 import valenciaCrest from '@/escudosLigaEAsports/Valencia CF.png';
 import villarrealCrest from '@/escudosLigaEAsports/Villarreal CF.webp';
 import taranconCrest from '@/escudosLigaEAsports/CD Tarancón.png';
+import antequeraCrest from '@/escudosLigaEAsports/transparent/Antequera CF.png';
 
 export interface LeagueTeam {
   id: string;
@@ -53,6 +54,7 @@ export const leagueTeams: LeagueTeam[] = [
 // Rivales de otras competiciones (Copa del Rey) que no estan en la clasificacion de Liga.
 export const cupTeams: LeagueTeam[] = [
   { id: 'cd-tarancon', name: 'CD Tarancón', shortName: 'Tarancón', crest: taranconCrest.src },
+  { id: 'antequera-cf', name: 'Antequera CF', shortName: 'Antequera', crest: antequeraCrest.src },
 ];
 
 export interface LeagueStanding {
