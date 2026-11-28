@@ -77,6 +77,7 @@ import {
 } from '@/lib/levante-services';
 import {
   getLeagueTeamById,
+  getLeagueTeamByName,
   getLevanteStanding,
   realLeagueStandings,
   type LeagueStanding,
@@ -732,6 +733,23 @@ function CalendarMatch({
 }
 
 // Copa del Rey: los partidos del Levante UD en el torneo (jugados y por jugar), de ronda en ronda. Si gana, pasa; si pierde, queda eliminado.
+// Equipo en el cuadro de Copa: todos los escudos en un circulo del mismo tamaño y sin salirse (el escudo ocupa como mucho
+// un cuadrado que cabe entero en el circulo). En el movil el nombre va debajo para que no se corte.
+function CupSide({ teamName }: { teamName: string }) {
+  const team = getLeagueTeamByName(teamName);
+  return (
+    <span className="flex min-w-0 flex-col items-center gap-1 text-center sm:flex-row sm:gap-3 sm:text-left">
+      <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-slate-200">
+        {team && <Image unoptimized src={team.crest} width={80} height={80} alt={`Escudo de ${team.name}`} className="size-7 object-contain" />}
+      </span>
+      <span className={`w-full min-w-0 truncate text-xs sm:text-sm ${teamName === LEVANTE_TEAM ? 'font-black text-[#a91d43]' : 'font-bold'}`}>
+        <span className="hidden sm:inline">{team?.name ?? teamName}</span>
+        <span className="sm:hidden">{team?.shortName ?? teamName}</span>
+      </span>
+    </span>
+  );
+}
+
 function CupTable({ matches }: { matches: LevanteMatch[] }) {
   const cup = matches.filter((match) => isCupMatch(match)).sort((a, b) => a.matchday - b.matchday);
   if (cup.length === 0) return null;
@@ -752,20 +770,19 @@ function CupTable({ matches }: { matches: LevanteMatch[] }) {
           {cup.map((match) => {
             const result = outcome(match);
             const postponed = match.status === 'POSTPONED';
+            // Columnas de ancho fijo: los escudos quedan a la misma distancia de la ronda en todas las filas.
             return (
-              <div key={match.id} className="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-3 sm:gap-4">
-                <div className="w-14 text-center">
+              <div key={match.id} className="grid grid-cols-[4.5rem_minmax(0,1fr)_4rem_minmax(0,1fr)] items-center gap-x-2 gap-y-2 px-3 py-3 sm:grid-cols-[4.5rem_minmax(0,1fr)_4rem_minmax(0,1fr)_7rem] sm:gap-x-4 sm:px-4">
+                <div className="text-center">
                   <span className="block text-xs font-black text-amber-600">{matchdayLongLabel(match.matchday).replace('Copa del Rey · ', '')}</span>
                   <small className="whitespace-nowrap text-[10px] font-bold text-slate-400">{postponed ? 'Fecha por confirmar' : formatDate(match.date, true)}</small>
                 </div>
-                <div className="grid min-w-0 grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm">
-                  <TeamIdentity teamName={match.homeTeam} size="sm" shortOnMobile />
-                  <span className={`rounded-lg px-2 py-1.5 text-center text-xs font-black ${result ? 'bg-[#071527] text-white' : 'bg-slate-100 text-slate-500'}`}>
-                    {result ? `${match.homeScore} — ${match.awayScore}` : 'vs'}
-                  </span>
-                  <TeamIdentity teamName={match.awayTeam} size="sm" shortOnMobile />
-                </div>
-                <span className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${result === 'pasa' ? 'bg-emerald-100 text-emerald-800' : result === 'eliminado' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-500'}`}>
+                <CupSide teamName={match.homeTeam} />
+                <span className={`w-full rounded-lg py-1.5 text-center text-xs font-black ${result ? 'bg-[#071527] text-white' : 'bg-slate-100 text-slate-500'}`}>
+                  {result ? `${match.homeScore} — ${match.awayScore}` : 'vs'}
+                </span>
+                <CupSide teamName={match.awayTeam} />
+                <span className={`col-span-full justify-self-center rounded-full px-2.5 py-1 text-center text-[10px] sm:col-span-1 sm:w-full font-black uppercase tracking-wider ${result === 'pasa' ? 'bg-emerald-100 text-emerald-800' : result === 'eliminado' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-500'}`}>
                   {result === 'pasa' ? 'Pasa de ronda' : result === 'eliminado' ? 'Eliminado' : postponed ? 'Aplazado' : 'Pendiente'}
                 </span>
               </div>
