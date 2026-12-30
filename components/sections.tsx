@@ -1779,26 +1779,7 @@ export function CommunityRankingSection({ user }: { user: CommunityUser | null }
                     <TableCell className="text-right text-xl font-black text-[#a91d43]">
                       <div className="flex flex-col items-end">
                         <strong>{entry.points} pts</strong>
-                        <details className="group text-right">
-                          <summary className="mt-1 cursor-pointer list-none text-xs font-bold text-[#153e72] underline marker:hidden">
-                            Ver cómo se consiguen
-                          </summary>
-                          <div className="mt-2 w-64 rounded-xl bg-slate-50 p-3 text-left text-xs text-slate-600">
-                            {entry.matchBreakdowns.map((match) => (
-                              <div key={`${entry.userId}-${match.matchday}`} className="border-b border-slate-200 pb-2 last:border-0 last:pb-0">
-                                <p className="font-black text-[#071527]">{matchdayLongLabel(match.matchday)}: {match.homeTeam} - {match.awayTeam}</p>
-                                <p className="mt-1 font-black text-[#a91d43]">{match.points} puntos conseguidos</p>
-                                <ul className="mt-1 space-y-0.5 font-bold">
-                                  <li>{match.breakdown.formation ? `Formación acertada (+${match.breakdown.formation})` : 'Formación no acertada (0)'}</li>
-                                  <li>{match.breakdown.lineup ? `XI titular acertado (+${match.breakdown.lineup})` : 'XI titular no acertado (0)'}</li>
-                                  <li>{match.breakdown.result ? `Resultado acertado (+${match.breakdown.result})` : 'Resultado no acertado (0)'}</li>
-                                  <li>{match.breakdown.scorers ? `Goleadores acertados (+${match.breakdown.scorers})` : 'Goleadores no acertados (0)'}</li>
-                                  <li>{match.breakdown.mvp ? `MVP acertado (+${match.breakdown.mvp})` : 'MVP no acertado (0)'}</li>
-                                </ul>
-                              </div>
-                            ))}
-                          </div>
-                        </details>
+                        <PointsBreakdown entry={entry} />
                       </div>
                     </TableCell>
                   </TableRow>
@@ -1813,6 +1794,82 @@ export function CommunityRankingSection({ user }: { user: CommunityUser | null }
       </p>
       <PlayerProfileDialog userId={profileUserId} onClose={() => setProfileUserId(null)} />
     </>
+  );
+}
+
+const breakdownCategories = [
+  ['formation', 'Formación'],
+  ['lineup', 'XI'],
+  ['result', 'Resultado'],
+  ['scorers', 'Goleadores'],
+  ['mvp', 'MVP'],
+] as const;
+
+// "Ver cómo se consiguen": un partido por tarjeta, del mas reciente al mas antiguo (por fecha del partido), con los puntos de cada apartado.
+// Los partidos que aun no se han jugado no puntuan todavia y no se listan.
+function PointsBreakdown({ entry }: { entry: CommunityRankingEntry }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const dateOf = (matchday: number) => levanteMatches.find((match) => match.matchday === matchday)?.date ?? '';
+  const played = entry.matchBreakdowns
+    .filter((match) => !dateOf(match.matchday) || dateOf(match.matchday) <= today)
+    .sort((a, b) => dateOf(b.matchday).localeCompare(dateOf(a.matchday)) || b.matchday - a.matchday);
+  return (
+    <details className="group text-right">
+      <summary className="mt-1 inline-flex cursor-pointer list-none items-center gap-1 text-xs font-bold text-[#153e72] underline marker:hidden">
+        Ver cómo se consiguen
+        <ChevronDown className="size-3.5 transition group-open:rotate-180" />
+      </summary>
+      <div className="mt-2 w-[min(21rem,calc(100vw-3rem))] rounded-2xl bg-slate-50 p-2.5 text-left text-xs text-slate-600 ring-1 ring-slate-200">
+        <p className="px-1 pb-2 text-[10px] font-black uppercase tracking-wider text-slate-400">Del partido más reciente al más antiguo</p>
+        {played.length === 0 ? (
+          <p className="px-1 pb-1 font-bold">Todavía no hay partidos puntuados.</p>
+        ) : (
+          <ol className="space-y-2">
+            {played.map((match) => {
+              const date = dateOf(match.matchday);
+              const home = getLeagueTeamByName(match.homeTeam);
+              const away = getLeagueTeamByName(match.awayTeam);
+              return (
+                <li key={`${entry.userId}-${match.matchday}`} className="rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2">
+                      <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-black uppercase ${isCupMatch(match) ? 'bg-amber-100 text-amber-800' : 'bg-[#153e72]/10 text-[#153e72]'}`}>
+                        {matchdayShortLabel(match.matchday)}
+                      </span>
+                      {date && <small className="font-bold text-slate-400">{formatDate(date, true)}</small>}
+                    </span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-black ${match.points > 0 ? 'bg-[#a91d43] text-white' : 'bg-slate-200 text-slate-500'}`}>
+                      {match.points > 0 ? `+${match.points}` : '0'} pts
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center gap-1.5 text-[11px] font-black text-[#071527]">
+                    <TeamCrest teamName={match.homeTeam} size="sm" />
+                    <span className="truncate">{home?.shortName ?? match.homeTeam}</span>
+                    <span className="text-slate-300">–</span>
+                    <TeamCrest teamName={match.awayTeam} size="sm" />
+                    <span className="truncate">{away?.shortName ?? match.awayTeam}</span>
+                  </div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                    <div className="h-full rounded-full bg-gradient-to-r from-[#153e72] to-[#a91d43]" style={{ width: `${Math.min(100, (match.points / MAX_POINTS_PER_MATCH) * 100)}%` }} />
+                  </div>
+                  <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                    {breakdownCategories.map(([key, label]) => {
+                      const earned = match.breakdown[key];
+                      return (
+                        <li key={key} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black ${earned ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-400'}`}>
+                          {earned ? <CheckCircle2 className="size-3" /> : <Minus className="size-3" />}
+                          {label}{earned ? ` +${earned}` : ''}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </div>
+    </details>
   );
 }
 
