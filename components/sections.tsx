@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import {
   Award,
   CalendarDays,
@@ -1663,6 +1663,9 @@ function PlayerProfileDialog({ userId, onClose }: { userId: string | null; onClo
 
 export function CommunityRankingSection({ user }: { user: CommunityUser | null }) {
   const [profileUserId, setProfileUserId] = useState<string | null>(null);
+  // Usuarios con el desglose abierto: ocupa una fila entera bajo el usuario.
+  const [openBreakdowns, setOpenBreakdowns] = useState<string[]>([]);
+  const toggleBreakdown = (userId: string) => setOpenBreakdowns((list) => (list.includes(userId) ? list.filter((id) => id !== userId) : [...list, userId]));
   const [ranking, setRanking] = useState<CommunityRankingEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -1740,8 +1743,8 @@ export function CommunityRankingSection({ user }: { user: CommunityUser | null }
               </TableHeader>
               <TableBody>
                 {ranking.map((entry, index) => (
+                  <Fragment key={entry.userId}>
                   <TableRow
-                    key={entry.userId}
                     id={entry.userId === user?.id ? 'mi-posicion' : undefined}
                     className={
                       entry.userId === user?.id
@@ -1779,10 +1782,26 @@ export function CommunityRankingSection({ user }: { user: CommunityUser | null }
                     <TableCell className="text-right text-xl font-black text-[#a91d43]">
                       <div className="flex flex-col items-end">
                         <strong>{entry.points} pts</strong>
-                        <PointsBreakdown entry={entry} />
+                        <button
+                          type="button"
+                          onClick={() => toggleBreakdown(entry.userId)}
+                          aria-expanded={openBreakdowns.includes(entry.userId)}
+                          className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-[#153e72] underline"
+                        >
+                          Ver cómo se consiguen
+                          <ChevronDown className={`size-3.5 transition ${openBreakdowns.includes(entry.userId) ? 'rotate-180' : ''}`} />
+                        </button>
                       </div>
                     </TableCell>
                   </TableRow>
+                  {openBreakdowns.includes(entry.userId) && (
+                    <TableRow className="bg-slate-50 hover:bg-slate-50">
+                      <TableCell colSpan={4} className="whitespace-normal p-3 sm:p-4">
+                        <PointsBreakdown entry={entry} />
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  </Fragment>
                 ))}
               </TableBody>
             </Table>
@@ -1814,17 +1833,12 @@ function PointsBreakdown({ entry }: { entry: CommunityRankingEntry }) {
     .filter((match) => !dateOf(match.matchday) || dateOf(match.matchday) <= today)
     .sort((a, b) => dateOf(b.matchday).localeCompare(dateOf(a.matchday)) || b.matchday - a.matchday);
   return (
-    <details className="group text-right">
-      <summary className="mt-1 inline-flex cursor-pointer list-none items-center gap-1 text-xs font-bold text-[#153e72] underline marker:hidden">
-        Ver cómo se consiguen
-        <ChevronDown className="size-3.5 transition group-open:rotate-180" />
-      </summary>
-      <div className="mt-2 w-[min(21rem,calc(100vw-3rem))] rounded-2xl bg-slate-50 p-2.5 text-left text-xs text-slate-600 ring-1 ring-slate-200">
-        <p className="px-1 pb-2 text-[10px] font-black uppercase tracking-wider text-slate-400">Del partido más reciente al más antiguo</p>
-        {played.length === 0 ? (
-          <p className="px-1 pb-1 font-bold">Todavía no hay partidos puntuados.</p>
-        ) : (
-          <ol className="space-y-2">
+    <div className="text-left text-xs text-slate-600">
+      <p className="pb-3 text-[10px] font-black uppercase tracking-wider text-slate-400">Del partido más reciente al más antiguo</p>
+      {played.length === 0 ? (
+        <p className="font-bold">Todavía no hay partidos puntuados.</p>
+      ) : (
+        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {played.map((match) => {
               const date = dateOf(match.matchday);
               const home = getLeagueTeamByName(match.homeTeam);
@@ -1866,10 +1880,9 @@ function PointsBreakdown({ entry }: { entry: CommunityRankingEntry }) {
                 </li>
               );
             })}
-          </ol>
-        )}
-      </div>
-    </details>
+        </ol>
+      )}
+    </div>
   );
 }
 
