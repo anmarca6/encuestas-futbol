@@ -264,7 +264,22 @@ const cupSeeds: CupSeed[] = [
       { playerName: 'Dela', team: LEVANTE_TEAM, minute: 123 },
     ],
   ],
-  [2, '2026-12-01', 'Antequera CF', LEVANTE_TEAM, null, null, 'SCHEDULED', '19:00', undefined],
+  // 2.ª ronda: el Levante UD cae eliminado (2-0). Los goles son del Antequera.
+  [
+    2,
+    '2026-12-01',
+    'Antequera CF',
+    LEVANTE_TEAM,
+    2,
+    0,
+    'FINISHED',
+    '19:00',
+    undefined,
+    [
+      { playerName: 'Adrià Gené', team: 'Antequera CF', minute: 48 },
+      { playerName: 'Destiny', team: 'Antequera CF', minute: 71 },
+    ],
+  ],
 ];
 const cupMatches: LevanteMatch[] = cupSeeds.map(([round, date, homeTeam, awayTeam, homeScore, awayScore, status, kickoffTime, originalDate, goals = []]) => ({
   id: `copa-2026-27-r${round}`,
