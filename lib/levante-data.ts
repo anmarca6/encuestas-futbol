@@ -32,6 +32,7 @@ import luismiPerezImage from '@/JugadoresDelLevante2627/LuismiPérez.webp';
 import pabloRosonImage from '@/JugadoresDelLevante2627/PabloRosón.webp';
 import aitorManzanedoImage from '@/JugadoresDelLevante2627/AitorManzanedo.webp';
 import moyaImage from '@/JugadoresDelLevante2627/Moya.webp';
+import dominikPrpicImage from '@/JugadoresDelLevante2627/DominikPrpic.webp';
 
 export const LEVANTE_TEAM = 'Levante UD' as const;
 export const LEVANTE_SEASON = '2026/2027' as const;
@@ -596,6 +597,15 @@ export const levantePlayers: LevantePlayer[] = [
     displayName: 'Moya',
     position: 'DEFENDER',
     image: moyaImage.src,
+    possibleDeparture: false,
+  },
+  {
+    // Fichaje: aun sin dorsal ni foto oficial (se usa una imagen generica).
+    id: 'dominik-prpic',
+    number: null,
+    displayName: 'Dominik Prpić',
+    position: 'DEFENDER',
+    image: dominikPrpicImage.src,
     possibleDeparture: false,
   },
   {
