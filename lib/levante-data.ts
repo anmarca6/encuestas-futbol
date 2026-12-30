@@ -496,6 +496,23 @@ export const levantePlayers: LevantePlayer[] = [
     possibleDeparture: false,
   },
   {
+    id: 'moya',
+    number: 39,
+    displayName: 'Moya',
+    position: 'DEFENDER',
+    image: moyaImage.src,
+    possibleDeparture: false,
+  },
+  {
+    // Fichaje: aun sin dorsal ni foto oficial (se usa una imagen generica).
+    id: 'dominik-prpic',
+    number: null,
+    displayName: 'Dominik Prpić',
+    position: 'DEFENDER',
+    image: dominikPrpicImage.src,
+    possibleDeparture: false,
+  },
+  {
     id: 'axel-tape',
     number: 16,
     displayName: 'Axel Tape',
@@ -589,23 +606,6 @@ export const levantePlayers: LevantePlayer[] = [
     displayName: 'Calatrava',
     position: 'MIDFIELDER',
     image: calatravaImage.src,
-    possibleDeparture: false,
-  },
-  {
-    id: 'moya',
-    number: 39,
-    displayName: 'Moya',
-    position: 'DEFENDER',
-    image: moyaImage.src,
-    possibleDeparture: false,
-  },
-  {
-    // Fichaje: aun sin dorsal ni foto oficial (se usa una imagen generica).
-    id: 'dominik-prpic',
-    number: null,
-    displayName: 'Dominik Prpić',
-    position: 'DEFENDER',
-    image: dominikPrpicImage.src,
     possibleDeparture: false,
   },
   {
