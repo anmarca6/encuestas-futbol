@@ -39,3 +39,61 @@ export async function fitImageToDataUrl(file: File, maxSide = 800, maxLength = 2
     bitmap.close();
   }
 }
+
+const AVATAR_SIDE = 384;
+const AVATAR_MAX_LENGTH = 150_000;
+const MAX_PHOTO_BYTES = 40 * 1024 * 1024;
+
+// Decodifica la foto del usuario sea cual sea su formato; si el navegador no puede, prueba con un <img> (acepta algunos formatos que createImageBitmap no).
+async function decodePhoto(file: File): Promise<{ source: CanvasImageSource; width: number; height: number; close: () => void }> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
+  } catch {
+    const url = URL.createObjectURL(file);
+    try {
+      const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const element = new window.Image();
+        element.onload = () => resolve(element);
+        element.onerror = () => reject(new Error('decode'));
+        element.src = url;
+      });
+      return { source: image, width: image.naturalWidth, height: image.naturalHeight, close: () => URL.revokeObjectURL(url) };
+    } catch {
+      URL.revokeObjectURL(url);
+      const heic = /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
+      throw new Error(heic
+        ? 'Este navegador no puede leer fotos HEIC. Elige la foto en JPG o PNG, o haz una captura de pantalla.'
+        : 'No hemos podido leer ese archivo como una imagen. Prueba con otra foto (JPG, PNG o WebP).');
+    }
+  }
+}
+
+// Foto de perfil lista para subir: cualquier imagen se recorta al centro en un cuadrado, se reduce y se comprime a WebP
+// (o JPEG si el navegador no escribe WebP) hasta que pese poco. El usuario no tiene que preocuparse del formato ni del tamaño.
+export async function prepareAvatarDataUrl(file: File): Promise<string> {
+  if (file.size > MAX_PHOTO_BYTES) throw new Error('Esa foto pesa demasiado. Elige una de menos de 40 MB.');
+  const photo = await decodePhoto(file);
+  try {
+    if (!photo.width || !photo.height) throw new Error('No hemos podido leer ese archivo como una imagen. Prueba con otra foto.');
+    const canvas = document.createElement('canvas');
+    canvas.width = AVATAR_SIDE;
+    canvas.height = AVATAR_SIDE;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('No se pudo procesar la imagen.');
+    // Fondo blanco: las fotos con transparencia (PNG) no se quedan en negro al pasar a JPEG.
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, AVATAR_SIDE, AVATAR_SIDE);
+    const side = Math.min(photo.width, photo.height);
+    context.drawImage(photo.source, (photo.width - side) / 2, (photo.height - side) / 2, side, side, 0, 0, AVATAR_SIDE, AVATAR_SIDE);
+    for (const type of ['image/webp', 'image/jpeg']) {
+      for (const quality of [0.85, 0.75, 0.6, 0.45]) {
+        const dataUrl = canvas.toDataURL(type, quality);
+        if (dataUrl.startsWith(`data:${type}`) && dataUrl.length <= AVATAR_MAX_LENGTH) return dataUrl;
+      }
+    }
+    throw new Error('La foto es demasiado compleja para reducirla. Prueba con otra.');
+  } finally {
+    photo.close();
+  }
+}

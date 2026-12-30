@@ -251,6 +251,18 @@ export function ensureCommunitySchema(): Promise<void> {
     `).bind().run();
     await db.prepare('CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user ON push_subscriptions (user_id)').bind().run();
 
+    // Revisiones de fotos de perfil (quien intento subir que y si se acepto): sirve para limitar los intentos y para auditar los rechazos.
+    await db.prepare(`
+      CREATE TABLE IF NOT EXISTS avatar_reviews (
+        id TEXT PRIMARY KEY NOT NULL,
+        user_id TEXT NOT NULL,
+        verdict TEXT NOT NULL,
+        category TEXT,
+        created_at INTEGER NOT NULL
+      )
+    `).bind().run();
+    await db.prepare('CREATE INDEX IF NOT EXISTS idx_avatar_reviews_user ON avatar_reviews (user_id, created_at)').bind().run();
+
     // Cuentas de administración: los super administradores (por defecto leo y angel_cavero) se crean la primera
     // vez con la contraseña de ADMIN_PASSWORD, que pueden cambiar después; los de comunidad los crea un super.
     await db.prepare(`
